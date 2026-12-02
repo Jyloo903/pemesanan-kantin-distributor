@@ -1,0 +1,20 @@
+{
+  "name": "pemesanan-kantin-terdistribusi",
+  "version": "1.0.0",
+  "description": "Sistem Pemesanan Kantin Terdistribusi (Node.js, MongoDB, EJS)",
+  "main": "gateway/server.js",
+  "scripts": {
+    "gateway": "node gateway/server.js",
+    "kantin:a": "node kantin-service/server.js A 4001",
+    "kantin:b": "node kantin-service/server.js B 4002",
+    "kantin:c": "node kantin-service/server.js C 4003"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.0"
+  },
+  "devDependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}

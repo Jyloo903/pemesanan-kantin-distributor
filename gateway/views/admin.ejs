@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+
+<h2>Admin Kantin <%= kantin %></h2>
+<p class="sub">Kelola pesanan yang masuk ke Kantin <%= kantin %>.</p>
+
+<% if (galat) { %>
+  <div class="alert galat">Layanan kantin tidak dapat dihubungi: <%= galat %></div>
+<% } %>
+
+<% if (!galat && daftar.length === 0) { %>
+  <p class="muted">Belum ada pesanan masuk.</p>
+<% } %>
+
+<% daftar.forEach(function (p) { %>
+  <div class="card">
+    <div class="card-head">
+      <h3><%= p.kodePesanan %></h3>
+      <span class="badge status-<%= p.status.toLowerCase() %>"><%= p.status %></span>
+    </div>
+    <p class="muted">
+      <%= p.namaMahasiswa %> (<%= p.nim %>) &middot;
+      <%= new Date(p.dibuatPada).toLocaleString('id-ID') %>
+    </p>
+    <ul class="items">
+      <% p.items.forEach(function (it) { %>
+        <li><%= it.jumlah %> x <%= it.nama %> &mdash; Rp <%= (it.harga * it.jumlah).toLocaleString('id-ID') %></li>
+      <% }); %>
+    </ul>
+    <p><strong>Total: Rp <%= p.total.toLocaleString('id-ID') %></strong></p>
+
+    <form method="POST" action="/admin/<%= kantin %>/status" class="inline-form">
+      <input type="hidden" name="kode" value="<%= p.kodePesanan %>">
+      <select name="status">
+        <% ['MENUNGGU', 'DIPROSES', 'SIAP', 'SELESAI', 'DIBATALKAN'].forEach(function (s) { %>
+          <option value="<%= s %>" <%= p.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }); %>
+      </select>
+      <button type="submit" class="btn small">Simpan</button>
+    </form>
+  </div>
+<% }); %>
+
+<%- include('partials/footer') %>

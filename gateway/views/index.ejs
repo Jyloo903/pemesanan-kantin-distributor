@@ -1,0 +1,73 @@
+<%- include('partials/header') %>
+
+<% if (pesan) { %>
+  <div class="alert sukses"><%= pesan %></div>
+<% } %>
+<% if (galat) { %>
+  <div class="alert galat"><%= galat %></div>
+<% } %>
+
+<h2>Pesan Makanan</h2>
+<p class="sub">Pilih menu dari satu atau beberapa kantin. Pesanan otomatis dikirim ke masing-masing layanan kantin.</p>
+
+<form method="POST" action="/pesan">
+  <div class="card">
+    <h3>Data Mahasiswa</h3>
+    <div class="form-row">
+      <label for="namaMahasiswa">Nama</label>
+      <input type="text" id="namaMahasiswa" name="namaMahasiswa" required>
+    </div>
+    <div class="form-row">
+      <label for="nim">NIM</label>
+      <input type="text" id="nim" name="nim" required>
+    </div>
+  </div>
+
+  <div class="grid">
+    <% kantinList.forEach(function (k) { %>
+      <div class="card">
+        <h3>
+          Kantin <%= k.nama %>
+          <% if (k.online) { %>
+            <span class="badge online">Online</span>
+          <% } else { %>
+            <span class="badge offline">Offline</span>
+          <% } %>
+        </h3>
+
+        <% if (!k.online) { %>
+          <p class="muted">Layanan kantin ini sedang tidak dapat dihubungi.</p>
+        <% } else if (k.menu.length === 0) { %>
+          <p class="muted">Belum ada menu.</p>
+        <% } else { %>
+          <table>
+            <thead>
+              <tr><th>Menu</th><th>Harga</th><th>Stok</th><th>Jumlah</th></tr>
+            </thead>
+            <tbody>
+              <% k.menu.forEach(function (m) { %>
+                <tr>
+                  <td><%= m.nama %></td>
+                  <td>Rp <%= m.harga.toLocaleString('id-ID') %></td>
+                  <td><%= m.stok %></td>
+                  <td>
+                    <% if (m.tersedia && m.stok > 0) { %>
+                      <input type="number" min="0" max="<%= m.stok %>" value="0"
+                             name="qty[<%= k.nama %>][<%= m._id %>]" class="qty">
+                    <% } else { %>
+                      <span class="muted">Habis</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    <% }); %>
+  </div>
+
+  <button type="submit" class="btn">Kirim Pesanan</button>
+</form>
+
+<%- include('partials/footer') %>

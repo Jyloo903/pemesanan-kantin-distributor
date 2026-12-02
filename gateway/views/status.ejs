@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<h2>Cek Status Pesanan</h2>
+<p class="sub">Masukkan NIM untuk melihat pesanan dari semua kantin.</p>
+
+<form method="GET" action="/status" class="card inline-form">
+  <div class="form-row">
+    <label for="nim">NIM</label>
+    <input type="text" id="nim" name="nim" value="<%= nim %>" required>
+  </div>
+  <button type="submit" class="btn">Cari</button>
+</form>
+
+<% if (kantinOffline.length > 0) { %>
+  <div class="alert galat">
+    Kantin berikut tidak dapat dihubungi, hasil mungkin belum lengkap: <%= kantinOffline.join(', ') %>
+  </div>
+<% } %>
+
+<% if (nim) { %>
+  <% if (daftar.length === 0) { %>
+    <p class="muted">Tidak ada pesanan untuk NIM <%= nim %>.</p>
+  <% } else { %>
+    <% daftar.forEach(function (p) { %>
+      <div class="card">
+        <div class="card-head">
+          <h3><%= p.kodePesanan %></h3>
+          <span class="badge status-<%= p.status.toLowerCase() %>"><%= p.status %></span>
+        </div>
+        <p class="muted">Kantin <%= p.kantin %> &middot; <%= new Date(p.dibuatPada).toLocaleString('id-ID') %></p>
+        <table>
+          <thead>
+            <tr><th>Menu</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody>
+            <% p.items.forEach(function (it) { %>
+              <tr>
+                <td><%= it.nama %></td>
+                <td>Rp <%= it.harga.toLocaleString('id-ID') %></td>
+                <td><%= it.jumlah %></td>
+                <td>Rp <%= (it.harga * it.jumlah).toLocaleString('id-ID') %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+          <tfoot>
+            <tr><th colspan="3">Total</th><th>Rp <%= p.total.toLocaleString('id-ID') %></th></tr>
+          </tfoot>
+        </table>
+      </div>
+    <% }); %>
+  <% } %>
+<% } %>
+
+<%- include('partials/footer') %>
